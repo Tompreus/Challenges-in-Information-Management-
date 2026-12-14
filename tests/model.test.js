@@ -63,5 +63,60 @@ test('rejects missing values, negative costs, non-finite numbers and rates above
     assert.ok(validateInputs(inputs)[field]);
     assert.throws(() => calculate(inputs));
   }
-  assert.equal(Object.keys(validateInputs({})).length, 6);
+  assert.equal(Object.keys(validateInputs({})).length, 10);
+});
+
+test('one-year NPV discounts the year-end saving but not the initial investment', () => {
+  const result = calculate({ ...defaultInputs, horizon: 1, discountRate: 10, localInvestment: 100000 });
+  assert.equal(result.scenarios[1].npv, 200000); // -100,000 + 330,000 / 1.10
+  assert.equal(result.scenarios[1].cashFlows[0].cashFlow, -100000);
+  assert.equal(result.scenarios[1].cashFlows[1].cashFlow, 330000);
+});
+
+test('zero discount gives NPV equal to all savings minus investment', () => {
+  const result = calculate({ ...defaultInputs, horizon: 3, discountRate: 0 });
+  assert.equal(result.scenarios[1].npv, 840000); // 3 × 330,000 - 150,000
+  assert.equal(result.scenarios[2].npv, 1170000); // 3 × 490,000 - 300,000
+});
+
+test('discounted cash-flow series reconciles to NPV for every scenario', () => {
+  const result = calculate(defaultInputs);
+  assert.equal(result.scenarios[0].npv, 0);
+  for (const scenario of result.scenarios) {
+    assert.equal(scenario.cashFlows.length, defaultInputs.horizon + 1);
+    const total = scenario.cashFlows.reduce((sum, year) => sum + year.presentValue, 0);
+    assert.equal(Math.round(total * 100) / 100, scenario.npv);
+    assert.equal(scenario.cashFlows.at(-1).cumulativePresentValue, total);
+  }
+});
+
+test('the cheapest annual option need not have the highest NPV', () => {
+  const result = calculate({ ...defaultInputs, gbsInvestment: 3000000 });
+  assert.equal(result.cheapest[0].key, 'gbs');
+  assert.equal(result.bestNpv[0].key, 'decentral');
+});
+
+test('negative NPVs leave the current process as the highest-NPV option', () => {
+  const result = calculate({ ...defaultInputs, localInvestment: 5000000, gbsInvestment: 5000000 });
+  assert.ok(result.scenarios[1].npv < 0 && result.scenarios[2].npv < 0);
+  assert.equal(result.bestNpv[0].key, 'baseline');
+});
+
+test('equal annual savings and investments give an NPV tie', () => {
+  const result = calculate({ ...defaultInputs, gbsSalary: 70000, gbsAiCost: 20000, gbsInvestment: 150000 });
+  assert.deepEqual(result.bestNpv.map((s) => s.key), ['decentral', 'gbs']);
+});
+
+test('higher discount rates reduce the value of positive future savings', () => {
+  const low = calculate({ ...defaultInputs, discountRate: 0 });
+  const high = calculate({ ...defaultInputs, discountRate: 15 });
+  assert.ok(high.scenarios[1].npv < low.scenarios[1].npv);
+});
+
+test('rejects invalid horizons, discount rates and investments', () => {
+  for (const [field, value] of [['horizon', 0], ['horizon', 16], ['horizon', 2.5], ['discountRate', -1], ['discountRate', 101], ['localInvestment', -1]]) {
+    const inputs = { ...defaultInputs, [field]: value };
+    assert.ok(validateInputs(inputs)[field]);
+    assert.throws(() => calculate(inputs));
+  }
 });
