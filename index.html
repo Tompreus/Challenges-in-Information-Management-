@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A simple annual cost comparison of decentral and central GBS delivery of an AI-supported process.">
+    <title>CIM · Annual cost comparison</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div class="page">
+      <header class="header">
+        <a class="brand" href="./"><span class="brand-mark">CIM</span><span>Challenges in Information Management</span></a>
+        <span class="version">Prototype 01</span>
+      </header>
+
+      <main>
+        <div class="intro">
+          <p class="eyebrow">Agentic AI business case</p>
+          <h1>Local or central?</h1>
+          <p>Compare the annual cost of running an AI-supported process locally or in a Global Business Services (GBS) centre.</p>
+        </div>
+
+        <div class="workspace">
+          <section class="panel inputs" aria-labelledby="inputs-heading">
+            <div class="panel-heading"><h2 id="inputs-heading">Your assumptions</h2><button id="reset" type="button">Reset example</button></div>
+            <p class="section-note">Six inputs. One process. All costs in EUR.</p>
+
+            <form id="inputs" novalidate>
+              <fieldset>
+                <legend>Process</legend>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="fte">Current staffing</label>
+                    <div class="input-wrap"><input id="fte" name="fte" type="number" min="0" max="100000" step="any" value="10" required aria-describedby="fte-help fte-error"><span>FTE</span></div>
+                    <small id="fte-help">Total full-time equivalents in scope.</small>
+                    <span class="error" id="fte-error"></span>
+                  </div>
+                  <div class="field">
+                    <label for="automation">Automation rate</label>
+                    <div class="input-wrap"><input id="automation" name="automation" type="number" min="0" max="100" step="any" value="50" required aria-describedby="automation-help automation-error"><span>%</span></div>
+                    <small id="automation-help">Same rate for both AI options.</small>
+                    <span class="error" id="automation-error"></span>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>Personnel cost per FTE / year</legend>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="localSalary">Local full cost</label>
+                    <div class="input-wrap"><input id="localSalary" name="localSalary" type="number" min="0" max="1000000000" step="any" value="70000" required aria-describedby="localSalary-help localSalary-error"><span>EUR</span></div>
+                    <small id="localSalary-help">Salary plus employer overhead.</small>
+                    <span class="error" id="localSalary-error"></span>
+                  </div>
+                  <div class="field">
+                    <label for="gbsSalary">GBS full cost</label>
+                    <div class="input-wrap"><input id="gbsSalary" name="gbsSalary" type="number" min="0" max="1000000000" step="any" value="35000" required aria-describedby="gbsSalary-help gbsSalary-error"><span>EUR</span></div>
+                    <small id="gbsSalary-help">Full cost at the central location.</small>
+                    <span class="error" id="gbsSalary-error"></span>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>AI operating cost / year</legend>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="localAiCost">Decentral AI</label>
+                    <div class="input-wrap"><input id="localAiCost" name="localAiCost" type="number" min="0" max="1000000000" step="any" value="20000" required aria-describedby="localAiCost-help localAiCost-error"><span>EUR</span></div>
+                    <small id="localAiCost-help">Total across all local agents.</small>
+                    <span class="error" id="localAiCost-error"></span>
+                  </div>
+                  <div class="field">
+                    <label for="gbsAiCost">Central AI</label>
+                    <div class="input-wrap"><input id="gbsAiCost" name="gbsAiCost" type="number" min="0" max="1000000000" step="any" value="35000" required aria-describedby="gbsAiCost-help gbsAiCost-error"><span>EUR</span></div>
+                    <small id="gbsAiCost-help">Total for the central service.</small>
+                    <span class="error" id="gbsAiCost-error"></span>
+                  </div>
+                </div>
+                <p class="field-note">Include model usage, hosting, support and ongoing licences in these totals.</p>
+              </fieldset>
+            </form>
+          </section>
+
+          <section class="panel results" aria-labelledby="results-heading">
+            <h2 id="results-heading">Annual cost comparison</h2>
+            <p class="section-note">The current process is the baseline, without the proposed AI service.</p>
+            <div class="result-summary" role="status" aria-live="polite" aria-atomic="true">
+              <p class="eyebrow">Lowest modelled cost</p>
+              <h3 id="result-title">Calculating…</h3>
+              <p id="result-description"></p>
+            </div>
+
+            <div class="capacity">
+              <span>Remaining work <strong id="remaining-fte">—</strong></span>
+              <span>Freed capacity <strong id="freed-fte">—</strong></span>
+            </div>
+
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Annual costs by scenario">
+              <table>
+                <caption>Annual costs and savings in EUR</caption>
+                <thead><tr><th scope="col">EUR / year</th><th scope="col">Current</th><th scope="col">Decentral</th><th scope="col">GBS</th></tr></thead>
+                <tbody>
+                  <tr data-row="personnel"><th scope="row">Personnel</th><td>—</td><td>—</td><td>—</td></tr>
+                  <tr data-row="ai"><th scope="row">AI operations</th><td>—</td><td>—</td><td>—</td></tr>
+                  <tr data-row="total" class="total-row"><th scope="row">Total cost</th><td>—</td><td>—</td><td>—</td></tr>
+                  <tr data-row="savings"><th scope="row">Savings vs. current</th><td>—</td><td>—</td><td>—</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="calculation">
+              <h3>The calculation</h3>
+              <p>Remaining FTE = current FTE × (1 − automation rate)</p>
+              <p>Annual cost = remaining FTE × full cost per FTE + annual AI cost</p>
+              <p>Savings = current personnel cost − annual cost of the option</p>
+            </div>
+          </section>
+        </div>
+
+        <aside class="scope-note" aria-labelledby="scope-heading">
+          <h2 id="scope-heading">What this first version assumes</h2>
+          <p>Both options automate the same share of work. All remaining work stays local in Decentral and moves to the GBS in Central. Freed capacity is fully realised as personnel savings; fractional FTE are allowed. The model compares steady-state annual costs and excludes setup, transition, severance, ramp-up and additional human review. A lower annual cost alone is not an investment recommendation.</p>
+        </aside>
+        <noscript><p class="noscript">Enable JavaScript to calculate the comparison.</p></noscript>
+      </main>
+
+      <footer>University project · Illustrative example inputs<span>Values reset when the page is reloaded.</span></footer>
+    </div>
+  </body>
+</html>
