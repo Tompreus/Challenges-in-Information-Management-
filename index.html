@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare annual costs and net present value for decentral and central GBS delivery.">
-  <title>CIM · Decentral vs. GBS</title>
+  <title>CIM: Decentral vs. GBS</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -15,12 +15,11 @@
   <main class="sheet">
     <header class="page-title">
       <div><p class="eyebrow">Operating model comparison</p><h1>Decentral vs. GBS</h1><p>Annual costs and the value of the investment over time.</p></div>
-      <div class="sheet-number">WORKING MODEL<span>02 / COST + NPV</span></div>
     </header>
 
     <div class="workspace">
       <section class="inputs" aria-labelledby="inputs-heading">
-        <div class="section-heading"><h2 id="inputs-heading"><span>01</span> Assumptions</h2><button id="reset" type="button">Reset example</button></div>
+        <div class="section-heading"><h2 id="inputs-heading">Assumptions</h2><button id="reset" type="button">Reset example</button></div>
         <form id="inputs" novalidate>
           <fieldset>
             <legend>Process</legend>
@@ -31,7 +30,7 @@
             <p class="field-note">Same automation rate in both options. FTE = full-time equivalents.</p>
           </fieldset>
           <fieldset>
-            <legend>Personnel · full cost per FTE / year</legend>
+            <legend>Personnel: full cost per FTE and year</legend>
             <div class="field-grid">
               <div class="field"><label for="localSalary">Local</label><div class="input-wrap"><input id="localSalary" name="localSalary" type="number" min="0" max="1000000000" step="any" value="70000" required aria-describedby="localSalary-error"><span>EUR</span></div><span class="error" id="localSalary-error"></span></div>
               <div class="field"><label for="gbsSalary">GBS</label><div class="input-wrap"><input id="gbsSalary" name="gbsSalary" type="number" min="0" max="1000000000" step="any" value="35000" required aria-describedby="gbsSalary-error"><span>EUR</span></div><span class="error" id="gbsSalary-error"></span></div>
@@ -39,7 +38,7 @@
             <p class="field-note">Salary plus employer overhead at each location.</p>
           </fieldset>
           <fieldset>
-            <legend>AI operations · total per year</legend>
+            <legend>AI operations: total per year</legend>
             <div class="field-grid">
               <div class="field"><label for="localAiCost">Decentral AI</label><div class="input-wrap"><input id="localAiCost" name="localAiCost" type="number" min="0" max="1000000000" step="any" value="20000" required aria-describedby="localAiCost-error"><span>EUR</span></div><span class="error" id="localAiCost-error"></span></div>
               <div class="field"><label for="gbsAiCost">Central AI</label><div class="input-wrap"><input id="gbsAiCost" name="gbsAiCost" type="number" min="0" max="1000000000" step="any" value="35000" required aria-describedby="gbsAiCost-error"><span>EUR</span></div><span class="error" id="gbsAiCost-error"></span></div>
@@ -47,7 +46,7 @@
             <p class="field-note">Include usage, hosting, support and licences. Decentral is the total across all local agents.</p>
           </fieldset>
           <fieldset>
-            <legend>Initial investment · year 0</legend>
+            <legend>Initial investment (year 0)</legend>
             <div class="field-grid">
               <div class="field"><label for="localInvestment">Decentral setup</label><div class="input-wrap"><input id="localInvestment" name="localInvestment" type="number" min="0" max="1000000000" step="any" value="150000" required aria-describedby="localInvestment-error"><span>EUR</span></div><span class="error" id="localInvestment-error"></span></div>
               <div class="field"><label for="gbsInvestment">GBS setup</label><div class="input-wrap"><input id="gbsInvestment" name="gbsInvestment" type="number" min="0" max="1000000000" step="any" value="300000" required aria-describedby="gbsInvestment-error"><span>EUR</span></div><span class="error" id="gbsInvestment-error"></span></div>
@@ -65,7 +64,7 @@
       </section>
 
       <section class="results" aria-labelledby="results-heading">
-        <div class="section-heading"><h2 id="results-heading"><span>02</span> Comparison</h2><span class="unit-label">ALL AMOUNTS IN EUR</span></div>
+        <div class="section-heading"><h2 id="results-heading">Comparison</h2><span class="unit-label">All amounts in EUR</span></div>
         <div class="result-summary" role="status" aria-live="polite" aria-atomic="true">
           <div><p class="eyebrow">Highest NPV under these assumptions</p><h3 id="result-title">Calculating…</h3></div>
           <div class="result-number"><strong id="result-npv">—</strong><span id="result-period"></span></div>
@@ -81,7 +80,7 @@
               <tr data-row="ai"><th scope="row">AI operations / year</th><td>—</td><td>—</td><td>—</td></tr>
               <tr data-row="total" class="subtotal"><th scope="row">Total annual cost</th><td>—</td><td>—</td><td>—</td></tr>
               <tr data-row="savings"><th scope="row">Annual savings</th><td>—</td><td>—</td><td>—</td></tr>
-              <tr data-row="investment" class="investment-row"><th scope="row">Investment · year 0</th><td>—</td><td>—</td><td>—</td></tr>
+              <tr data-row="investment" class="investment-row"><th scope="row">Investment (year 0)</th><td>—</td><td>—</td><td>—</td></tr>
               <tr data-row="npv" class="npv-row"><th scope="row">NPV <small id="npv-period"></small></th><td>—</td><td>—</td><td>—</td></tr>
             </tbody>
           </table>
@@ -99,7 +98,7 @@
     </div>
 
     <section class="cashflow-section" aria-labelledby="cashflow-heading">
-      <div class="section-heading"><h2 id="cashflow-heading"><span>03</span> Investment over time</h2><span class="legend"><span><i class="decentral-key"></i>Decentral</span><span><i class="gbs-key"></i>GBS</span></span></div>
+      <div class="section-heading"><h2 id="cashflow-heading">Investment over time</h2><span class="legend"><span><i class="decentral-key"></i>Decentral</span><span><i class="gbs-key"></i>GBS</span></span></div>
       <p class="chart-intro">Cumulative discounted cash flow in EUR, relative to the current process. The final point is the NPV.</p>
       <p id="chart-message" hidden>Complete the inputs to see the cash-flow profile.</p>
       <svg id="cashflow-chart" role="img" aria-labelledby="chart-title chart-desc"><title id="chart-title">Cumulative discounted cash flow</title><desc id="chart-desc"></desc><g id="chart-content"></g></svg>
@@ -111,7 +110,7 @@
     </section>
     <aside class="scope-note"><h2>Model boundary</h2><p>Both options automate the same share of work. Remaining work stays local in Decentral and moves to the GBS in Central. Freed capacity is fully realised as personnel savings; fractional FTE are allowed. Annual costs and savings stay constant from year 1. Include one-time transition and severance costs in the investment inputs. There is no separate ramp-up, extra human review, inflation, tax or terminal value. This simplified comparison is not a validated investment recommendation.</p><p class="formula">Remaining FTE = current FTE × (1 − automation / 100). Annual cost = remaining FTE × location full cost + AI operations. Annual savings = current personnel cost − option cost.</p></aside>
     <noscript><p>Enable JavaScript to calculate the comparison.</p></noscript>
-    <footer><span>CIM · University project · Illustrative assumptions</span><span>EY-inspired colour palette · Not an official EY product</span><span>Reload resets the example.</span></footer>
+    <footer><span>CIM university project with illustrative assumptions</span><span>Colours inspired by EY. This is not an official EY product.</span><span>Reload resets the example.</span></footer>
   </main>
 </body>
 </html>

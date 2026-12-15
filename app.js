@@ -60,8 +60,8 @@ function render() {
   text('#annual-choice', result.cheapest.map((s) => s.name).join(' / '));
   text('#result-npv', money.format(result.highestNpv));
   const duration = `${inputs.horizon} ${inputs.horizon === 1 ? 'year' : 'years'}`;
-  text('#result-period', `NPV · ${duration} · ${number.format(inputs.discountRate)}% discount rate`);
-  text('#npv-period', `${duration} · ${number.format(inputs.discountRate)}%`);
+  text('#result-period', `NPV over ${duration}, discounted at ${number.format(inputs.discountRate)}%`);
+  text('#npv-period', `${duration}, ${number.format(inputs.discountRate)}%`);
   text('#cashflow-timing', `${inputs.horizon === 1 ? 'Year 1' : `Years 1–${inputs.horizon}`}: savings received at year-end`);
 
   for (const row of document.querySelectorAll('.comparison tbody tr')) {
