@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { calculate, defaultInputs, validateInputs } from '../model.js';
 
-// One unit with 10 FTE: at 50% automation whole people are freed, so rounding does not change these cases.
-const base = { ...defaultInputs, units: 1, fte: 10 };
+// One unit with 10 FTE, no buffer and no minimum team: at 50% automation whole people are freed, so rounding does not change these cases.
+const base = { ...defaultInputs, units: 1, fte: 10, buffer: 0, minLocalTeam: 0, minGbsTeam: 0 };
 
 test('one unit with 10 FTE at 50% automation leaves 5 FTE in both options', () => {
   const result = calculate(base);
@@ -61,12 +61,12 @@ test('fractional staffing input works and displayed costs reconcile to cents', (
 });
 
 test('rejects missing values, negative costs, non-finite numbers and rates above 100%', () => {
-  for (const [field, value] of [['fte', NaN], ['localSalary', -1], ['automation', 101], ['automation', -1], ['gbsAiCost', Infinity], ['gbsSalary', '35000'], ['fte', 100001], ['units', 0], ['units', 1.5], ['units', 1001]]) {
+  for (const [field, value] of [['fte', NaN], ['localSalary', -1], ['automation', 101], ['automation', -1], ['gbsAiCost', Infinity], ['gbsSalary', '35000'], ['fte', 100001], ['units', 0], ['units', 1.5], ['units', 1001], ['buffer', -1], ['buffer', 101], ['minLocalTeam', -1], ['minGbsTeam', -1]]) {
     const inputs = { ...base, [field]: value };
     assert.ok(validateInputs(inputs)[field]);
     assert.throws(() => calculate(inputs));
   }
-  assert.equal(Object.keys(validateInputs({})).length, 11);
+  assert.equal(Object.keys(validateInputs({})).length, 14);
 });
 
 test('one-year NPV discounts the year-end saving but not the initial investment', () => {
@@ -124,8 +124,8 @@ test('rejects invalid horizons, discount rates and investments', () => {
   }
 });
 
-test('example: GBS pools fractions across units, decentral rounds down in each unit', () => {
-  const result = calculate(defaultInputs); // 4 units × 2.5 FTE, 50% automation → 1.25 FTE freed per unit
+test('without buffer, GBS pools fractions across units and decentral rounds down in each unit', () => {
+  const result = calculate({ ...defaultInputs, buffer: 0 }); // 4 units × 2.5 FTE, 50% automation → 1.25 FTE freed per unit
   assert.equal(result.freedFte, 5);
   const [baseline, decentral, gbs] = result.scenarios;
   assert.equal(baseline.fte, 10);
@@ -135,18 +135,52 @@ test('example: GBS pools fractions across units, decentral rounds down in each u
 });
 
 test('four units freeing 0.3 FTE each release nobody locally but one person in the GBS', () => {
-  const result = calculate({ ...defaultInputs, units: 4, fte: 1, automation: 30 });
+  const result = calculate({ ...defaultInputs, units: 4, fte: 1, automation: 30, buffer: 0 });
   assert.equal(result.scenarios[1].released, 0);
   assert.equal(result.scenarios[2].released, 1);
 });
 
-test('1.7 FTE at 80% automation releases one whole person, not 1.36', () => {
-  const result = calculate({ ...defaultInputs, units: 1, fte: 1.7, automation: 80 });
+test('1.7 FTE at 80% automation and 15% buffer releases one whole person without a minimum team', () => {
+  const result = calculate({ ...defaultInputs, units: 1, fte: 1.7, automation: 80, minLocalTeam: 0, minGbsTeam: 0 }); // needs 0.391 FTE
   assert.ok(Math.abs(result.scenarios[1].released - 1) < 1e-9);
   assert.ok(Math.abs(result.scenarios[2].released - 1) < 1e-9);
 });
 
+test('EY example: 1.7 FTE at 80% automation releases nobody once the minimum team applies', () => {
+  const result = calculate({ ...defaultInputs, units: 1, fte: 1.7, automation: 80 });
+  assert.equal(result.scenarios[1].released, 0);
+  assert.equal(result.scenarios[2].released, 0);
+});
+
 test('pooled fractions that add up to a whole number are not lost to floating-point error', () => {
-  const result = calculate({ ...defaultInputs, units: 10, fte: 1, automation: 30 });
+  const result = calculate({ ...defaultInputs, units: 10, fte: 1, automation: 30, buffer: 0 });
   assert.equal(result.scenarios[2].released, 3);
+});
+
+test('example: the 15% buffer keeps one more person in the GBS pool', () => {
+  const result = calculate(defaultInputs); // needed: 5 × 1.15 = 5.75 FTE in total, 1.4375 FTE per unit
+  assert.ok(Math.abs(result.neededFte - 5.75) < 1e-9);
+  const [, decentral, gbs] = result.scenarios;
+  assert.equal(decentral.released, 4);
+  assert.equal(gbs.released, 4);
+  assert.deepEqual(result.scenarios.map((s) => s.total), [700000, 440000, 245000]);
+});
+
+test('the buffer can stop a release that automation alone would allow', () => {
+  const result = calculate({ ...defaultInputs, units: 1, fte: 10, automation: 10, buffer: 15 }); // needs 10.35 FTE
+  assert.equal(result.scenarios[1].released, 0);
+  assert.equal(result.scenarios[2].released, 0);
+});
+
+test('minimum teams cap releases at full automation', () => {
+  const result = calculate({ ...defaultInputs, automation: 100 }); // 4 units × 2.5 FTE
+  assert.equal(result.scenarios[1].released, 4); // each unit keeps 1 of 2.5 FTE, rounds down 1.5 to 1
+  assert.equal(result.scenarios[2].released, 8); // GBS keeps 2 of 10 FTE
+});
+
+test('a unit smaller than the minimum team releases nobody and is not paid for extra staff', () => {
+  const result = calculate({ ...defaultInputs, units: 2, fte: 0.5, automation: 100, minGbsTeam: 0 });
+  assert.equal(result.scenarios[1].released, 0);
+  assert.equal(result.scenarios[1].fte, 1);
+  assert.equal(result.scenarios[2].released, 1);
 });

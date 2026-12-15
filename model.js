@@ -2,6 +2,9 @@ export const defaultInputs = {
   units: 4,
   fte: 2.5,
   automation: 50,
+  buffer: 15,
+  minLocalTeam: 1,
+  minGbsTeam: 2,
   localSalary: 70000,
   gbsSalary: 35000,
   localAiCost: 20000,
@@ -16,6 +19,9 @@ const limits = {
   units: [1, 1000],
   fte: [0, 100000],
   automation: [0, 100],
+  buffer: [0, 100],
+  minLocalTeam: [0, 100000],
+  minGbsTeam: [0, 100000],
   localSalary: [0, 1000000000],
   gbsSalary: [0, 1000000000],
   localAiCost: [0, 1000000000],
@@ -53,13 +59,17 @@ export function calculate(inputs) {
   }
 
   const totalFte = inputs.units * inputs.fte;
-  const freedPerUnit = inputs.fte * inputs.automation / 100;
   const freedFte = totalFte * inputs.automation / 100;
   const remainingFte = totalFte - freedFte;
-  // Decentral: each unit can only release whole people from its own freed capacity.
+  // The remaining team needs extra capacity to cover vacation and sickness (substitution buffer).
+  const withBuffer = (fte) => fte * (1 + inputs.buffer / 100);
+  // Each local unit and the GBS pool also keep a minimum team for exceptions and HITL.
+  const neededPerUnit = Math.max(withBuffer(inputs.fte - inputs.fte * inputs.automation / 100), inputs.minLocalTeam);
+  const neededFte = Math.max(withBuffer(remainingFte), inputs.minGbsTeam);
+  // Decentral: each unit can only release whole people beyond its own buffered team.
   // GBS: the work of all units is pooled, so fractions add up before rounding down once.
-  const releasedDecentral = inputs.units * wholePeople(freedPerUnit);
-  const releasedGbs = wholePeople(freedFte);
+  const releasedDecentral = inputs.units * wholePeople(Math.max(0, inputs.fte - neededPerUnit));
+  const releasedGbs = wholePeople(Math.max(0, totalFte - neededFte));
   const baseline = cents(totalFte * inputs.localSalary);
 
   function option(key, name, fte, salary, aiCost, upfront) {
@@ -89,5 +99,5 @@ export function calculate(inputs) {
   const highestNpv = Math.max(...scenarios.map((scenario) => scenario.npv));
   const bestNpv = scenarios.filter((scenario) => scenario.npv === highestNpv);
 
-  return { totalFte, freedFte, remainingFte, scenarios, cheapest, lowestCost, bestNpv, highestNpv };
+  return { totalFte, freedFte, remainingFte, neededFte, scenarios, cheapest, lowestCost, bestNpv, highestNpv };
 }

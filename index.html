@@ -27,8 +27,17 @@
               <div class="field"><label for="units">Units</label><div class="input-wrap"><input id="units" name="units" type="number" min="1" max="1000" step="1" value="4" required aria-describedby="units-error"><span>units</span></div><span class="error" id="units-error"></span></div>
               <div class="field"><label for="fte">Staffing per unit</label><div class="input-wrap"><input id="fte" name="fte" type="number" min="0" max="100000" step="any" value="2.5" required aria-describedby="fte-error"><span>FTE</span></div><span class="error" id="fte-error"></span></div>
               <div class="field"><label for="automation">Automation rate</label><div class="input-wrap"><input id="automation" name="automation" type="number" min="0" max="100" step="any" value="50" required aria-describedby="automation-error"><span>%</span></div><span class="error" id="automation-error"></span></div>
+              <div class="field"><label for="buffer">Substitution buffer</label><div class="input-wrap"><input id="buffer" name="buffer" type="number" min="0" max="100" step="any" value="15" required aria-describedby="buffer-error"><span>%</span></div><span class="error" id="buffer-error"></span></div>
             </div>
-            <p class="field-note">A unit is a country or department that runs the process today. All units have the same staffing and automation rate. FTE = full-time equivalents.</p>
+            <p class="field-note">A unit is a country or department that runs the process today. All units have the same staffing and automation rate. The buffer is extra capacity the remaining team needs for vacation and sickness. FTE = full-time equivalents.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Minimum team</legend>
+            <div class="field-grid">
+              <div class="field"><label for="minLocalTeam">Per local unit</label><div class="input-wrap"><input id="minLocalTeam" name="minLocalTeam" type="number" min="0" max="100000" step="any" value="1" required aria-describedby="minLocalTeam-error"><span>FTE</span></div><span class="error" id="minLocalTeam-error"></span></div>
+              <div class="field"><label for="minGbsTeam">GBS pool</label><div class="input-wrap"><input id="minGbsTeam" name="minGbsTeam" type="number" min="0" max="100000" step="any" value="2" required aria-describedby="minGbsTeam-error"><span>FTE</span></div><span class="error" id="minGbsTeam-error"></span></div>
+            </div>
+            <p class="field-note">Someone has to stay to handle exceptions and human review, however high the automation rate is.</p>
           </fieldset>
           <fieldset>
             <legend>Personnel: full cost per FTE and year</legend>
@@ -110,7 +119,7 @@
         <div class="table-wrap" tabindex="0" role="region" aria-label="Annual incremental cash flows"><table class="cashflows"><caption>Incremental cash flows versus current, in EUR. Unrounded present values are summed before rounding NPV.</caption><thead><tr><th scope="col">Year</th><th scope="col">Decentral cash flow</th><th scope="col">Decentral PV</th><th scope="col">GBS cash flow</th><th scope="col">GBS PV</th></tr></thead><tbody id="cashflow-rows"></tbody></table></div>
       </details>
     </section>
-    <aside class="scope-note"><h2>Model boundary</h2><p>Both options automate the same share of the work. In the decentral option the remaining work stays local, in the central option it moves to the GBS. Only whole people can be released. In the decentral option this is decided in each unit, so fractions of a position stay unused there. In the GBS the freed capacity of all units is added up first and rounded down once, so four units that each free 0.3 FTE release one person. From year 1 onwards, annual costs and savings stay the same.</p><p class="formula">Released, decentral = units × round down(FTE per unit × automation / 100). Released, GBS = round down(units × FTE per unit × automation / 100). Annual cost = (total FTE − released) × location full cost + AI operations. Annual savings = current personnel cost − option cost.</p></aside>
+    <aside class="scope-note"><h2>Model boundary</h2><p>Both options automate the same share of the work. In the decentral option the remaining work stays local, in the central option it moves to the GBS. The remaining team keeps a substitution buffer for vacation and sickness and never falls below a minimum team. Only whole people beyond that can be released. In the decentral option this is decided in each unit, so fractions of a position stay unused there. In the GBS the freed capacity of all units is added up first and rounded down once, so four units that each free 0.3 FTE release one person. From year 1 onwards, annual costs and savings stay the same.</p><p class="formula">Needed FTE = max(FTE × (1 − automation / 100) × (1 + buffer / 100), minimum team). Released, decentral = units × round down(FTE per unit − needed FTE per unit). Released, GBS = round down(total FTE − total needed FTE). Annual cost = (total FTE − released) × location full cost + AI operations. Annual savings = current personnel cost − option cost.</p></aside>
     <noscript><p>Enable JavaScript to calculate the comparison.</p></noscript>
     <footer><span>CIM university project with illustrative assumptions</span><span>Colours inspired by EY. This is not an official EY product.</span><span>Reload resets the example.</span></footer>
   </main>
