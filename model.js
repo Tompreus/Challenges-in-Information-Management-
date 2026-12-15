@@ -1,5 +1,6 @@
 export const defaultInputs = {
-  fte: 10,
+  units: 4,
+  fte: 2.5,
   automation: 50,
   localSalary: 70000,
   gbsSalary: 35000,
@@ -12,6 +13,7 @@ export const defaultInputs = {
 };
 
 const limits = {
+  units: [1, 1000],
   fte: [0, 100000],
   automation: [0, 100],
   localSalary: [0, 1000000000],
@@ -34,21 +36,31 @@ export function validateInputs(inputs) {
       errors[field] = `Enter a value between ${min.toLocaleString('en-GB')} and ${max.toLocaleString('en-GB')}.`;
     } else if (field === 'horizon' && !Number.isInteger(value)) {
       errors[field] = 'Enter a whole number of years.';
+    } else if (field === 'units' && !Number.isInteger(value)) {
+      errors[field] = 'Enter a whole number of units.';
     }
   }
   return errors;
 }
 
 const cents = (value) => Math.round(value * 100) / 100;
+// Only whole people can leave. The small tolerance stops 2.9999999 from becoming 2.
+const wholePeople = (fte) => Math.floor(fte + 1e-9);
 
 export function calculate(inputs) {
   if (Object.keys(validateInputs(inputs)).length) {
     throw new Error('Some inputs are missing or outside their allowed range.');
   }
 
-  const freedFte = inputs.fte * inputs.automation / 100;
-  const remainingFte = inputs.fte - freedFte;
-  const baseline = cents(inputs.fte * inputs.localSalary);
+  const totalFte = inputs.units * inputs.fte;
+  const freedPerUnit = inputs.fte * inputs.automation / 100;
+  const freedFte = totalFte * inputs.automation / 100;
+  const remainingFte = totalFte - freedFte;
+  // Decentral: each unit can only release whole people from its own freed capacity.
+  // GBS: the work of all units is pooled, so fractions add up before rounding down once.
+  const releasedDecentral = inputs.units * wholePeople(freedPerUnit);
+  const releasedGbs = wholePeople(freedFte);
+  const baseline = cents(totalFte * inputs.localSalary);
 
   function option(key, name, fte, salary, aiCost, upfront) {
     const personnel = cents(fte * salary);
@@ -64,18 +76,18 @@ export function calculate(inputs) {
       cumulativePresentValue += presentValue;
       cashFlows.push({ year, cashFlow: savings, presentValue, cumulativePresentValue });
     }
-    return { key, name, fte, personnel, ai, total, savings, investment, npv: cents(cumulativePresentValue), cashFlows };
+    return { key, name, fte, released: totalFte - fte, personnel, ai, total, savings, investment, npv: cents(cumulativePresentValue), cashFlows };
   }
 
   const scenarios = [
-    option('baseline', 'Current process', inputs.fte, inputs.localSalary, 0, 0),
-    option('decentral', 'Decentral', remainingFte, inputs.localSalary, inputs.localAiCost, inputs.localInvestment),
-    option('gbs', 'Central GBS', remainingFte, inputs.gbsSalary, inputs.gbsAiCost, inputs.gbsInvestment),
+    option('baseline', 'Current process', totalFte, inputs.localSalary, 0, 0),
+    option('decentral', 'Decentral', totalFte - releasedDecentral, inputs.localSalary, inputs.localAiCost, inputs.localInvestment),
+    option('gbs', 'Central GBS', totalFte - releasedGbs, inputs.gbsSalary, inputs.gbsAiCost, inputs.gbsInvestment),
   ];
   const lowestCost = Math.min(...scenarios.map((scenario) => scenario.total));
   const cheapest = scenarios.filter((scenario) => scenario.total === lowestCost);
   const highestNpv = Math.max(...scenarios.map((scenario) => scenario.npv));
   const bestNpv = scenarios.filter((scenario) => scenario.npv === highestNpv);
 
-  return { freedFte, remainingFte, scenarios, cheapest, lowestCost, bestNpv, highestNpv };
+  return { totalFte, freedFte, remainingFte, scenarios, cheapest, lowestCost, bestNpv, highestNpv };
 }

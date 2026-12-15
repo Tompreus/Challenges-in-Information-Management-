@@ -5,9 +5,9 @@ It compares the annual costs and net present value (NPV) of a decentral AI-suppo
 
 ## Scope
 
-Ten inputs: current FTE, automation rate, annual personnel cost per FTE locally and in the GBS, total annual AI operating costs and initial investments for each option, horizon and discount rate.
+Eleven inputs: number of units, FTE per unit, automation rate, annual personnel cost per FTE locally and in the GBS, total annual AI operating costs and initial investments for each option, horizon and discount rate.
 
-The page shows the current process as a baseline, remaining FTE, annual personnel and AI costs, annual savings and NPV. It highlights the highest NPV, including keeping the current process at NPV zero. The cheapest annual option is shown separately because a higher initial investment can reverse the ranking. Equal NPVs are shown as a tie.
+The page shows the current process as a baseline, the people released in each option, annual personnel and AI costs, annual savings and NPV. It highlights the highest NPV, including keeping the current process at NPV zero. The cheapest annual option is shown separately because a higher initial investment can reverse the ranking. Equal NPVs are shown as a tie.
 
 Two charts show the annual cost composition and cumulative discounted cash flow. An expandable table provides the actual year-by-year cash flows. The charcoal/yellow layout is inspired by the EY case context; no EY logo or proprietary font is used.
 
@@ -32,15 +32,17 @@ npm test
 ## Calculation
 
 ```text
-Remaining FTE = current FTE × (1 − automation rate / 100)
-Current annual cost = current FTE × local full cost per FTE
-Decentral annual cost = remaining FTE × local full cost per FTE + decentral AI cost
-GBS annual cost = remaining FTE × GBS full cost per FTE + central AI cost
+Total FTE = units × FTE per unit
+Released, decentral = units × round down(FTE per unit × automation rate / 100)
+Released, GBS = round down(total FTE × automation rate / 100)
+Current annual cost = total FTE × local full cost per FTE
+Decentral annual cost = (total FTE − released, decentral) × local full cost per FTE + decentral AI cost
+GBS annual cost = (total FTE − released, GBS) × GBS full cost per FTE + central AI cost
 Annual savings = current annual cost − cost of the option
 NPV = − initial investment + Σ (annual savings / (1 + discount rate / 100)^year)
 ```
 
-Amounts are rounded to cents. Automation is identical in both options. Freed capacity is assumed to turn fully into personnel savings; fractional FTE are allowed. All remaining work is local in Decentral and delivered at GBS labour cost in Central. The baseline excludes the proposed AI costs.
+Amounts are rounded to cents. Automation is identical in both options. Only whole people can be released. In Decentral each unit rounds down on its own, so fractions of a position stay unused. In the GBS the freed capacity of all units is pooled and rounded down once, as agreed with EY. All units have the same staffing. All remaining work is local in Decentral and delivered at GBS labour cost in Central. The baseline excludes the proposed AI costs.
 
 The investment is paid at year 0. Constant annual savings arrive at the end of each year from 1 through the selected horizon (1–15 whole years). The current process has no incremental investment or savings and therefore an NPV of zero. Discounting at 0% is supported. There is no terminal value. Discounted flows are summed at full precision before rounding NPV to cents; the final point on the cash-flow chart reconciles to the displayed NPV.
 

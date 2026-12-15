@@ -46,7 +46,7 @@ function render() {
     currentResult = null;
     text('#result-title', 'Check your inputs');
     text('#result-description', 'Complete the highlighted fields to compare costs and NPV.');
-    for (const selector of ['#result-npv', '#remaining-fte', '#freed-fte', '#annual-choice']) text(selector, '—');
+    for (const selector of ['#result-npv', '#freed-fte', '#released-fte', '#annual-choice']) text(selector, '—');
     for (const selector of ['#result-period', '#npv-period']) text(selector, '');
     cells.forEach((cell) => { cell.textContent = '—'; });
     document.querySelector('#cashflow-rows').replaceChildren();
@@ -55,8 +55,9 @@ function render() {
 
   const result = calculate(inputs);
   currentResult = result;
-  text('#remaining-fte', `${number.format(result.remainingFte)} FTE`);
   text('#freed-fte', `${number.format(result.freedFte)} FTE`);
+  const [, decentral, gbs] = result.scenarios;
+  text('#released-fte', `Decentral ${number.format(decentral.released)}, GBS ${number.format(gbs.released)}`);
   text('#annual-choice', result.cheapest.map((s) => s.name).join(' / '));
   text('#result-npv', money.format(result.highestNpv));
   const duration = `${inputs.horizon} ${inputs.horizon === 1 ? 'year' : 'years'}`;

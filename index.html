@@ -24,10 +24,11 @@
           <fieldset>
             <legend>Process</legend>
             <div class="field-grid">
-              <div class="field"><label for="fte">Current staffing</label><div class="input-wrap"><input id="fte" name="fte" type="number" min="0" max="100000" step="any" value="10" required aria-describedby="fte-error"><span>FTE</span></div><span class="error" id="fte-error"></span></div>
+              <div class="field"><label for="units">Units</label><div class="input-wrap"><input id="units" name="units" type="number" min="1" max="1000" step="1" value="4" required aria-describedby="units-error"><span>units</span></div><span class="error" id="units-error"></span></div>
+              <div class="field"><label for="fte">Staffing per unit</label><div class="input-wrap"><input id="fte" name="fte" type="number" min="0" max="100000" step="any" value="2.5" required aria-describedby="fte-error"><span>FTE</span></div><span class="error" id="fte-error"></span></div>
               <div class="field"><label for="automation">Automation rate</label><div class="input-wrap"><input id="automation" name="automation" type="number" min="0" max="100" step="any" value="50" required aria-describedby="automation-error"><span>%</span></div><span class="error" id="automation-error"></span></div>
             </div>
-            <p class="field-note">Same automation rate in both options. FTE = full-time equivalents.</p>
+            <p class="field-note">A unit is a country or department that runs the process today. All units have the same staffing and automation rate. FTE = full-time equivalents.</p>
           </fieldset>
           <fieldset>
             <legend>Personnel: full cost per FTE and year</legend>
@@ -70,12 +71,13 @@
           <div class="result-number"><strong id="result-npv">—</strong><span id="result-period"></span></div>
           <p id="result-description"></p>
         </div>
-        <div class="capacity"><span>Remaining work <strong id="remaining-fte">—</strong></span><span>Freed capacity <strong id="freed-fte">—</strong></span><span>Lowest annual cost <strong id="annual-choice">—</strong></span></div>
+        <div class="capacity"><span>Automated work <strong id="freed-fte">—</strong></span><span>People released <strong id="released-fte">—</strong></span><span>Lowest annual cost <strong id="annual-choice">—</strong></span></div>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Cost and NPV comparison">
           <table class="comparison">
             <caption>NPV measures the change versus keeping the current process.<span class="scroll-hint">Scroll horizontally to compare all columns →</span></caption>
             <thead><tr><th scope="col">EUR</th><th scope="col">Current</th><th scope="col">Decentral</th><th scope="col">GBS</th></tr></thead>
             <tbody>
+              <tr data-row="fte"><th scope="row">Staff in FTE</th><td>—</td><td>—</td><td>—</td></tr>
               <tr data-row="personnel"><th scope="row">Personnel / year</th><td>—</td><td>—</td><td>—</td></tr>
               <tr data-row="ai"><th scope="row">AI operations / year</th><td>—</td><td>—</td><td>—</td></tr>
               <tr data-row="total" class="subtotal"><th scope="row">Total annual cost</th><td>—</td><td>—</td><td>—</td></tr>
@@ -108,7 +110,7 @@
         <div class="table-wrap" tabindex="0" role="region" aria-label="Annual incremental cash flows"><table class="cashflows"><caption>Incremental cash flows versus current, in EUR. Unrounded present values are summed before rounding NPV.</caption><thead><tr><th scope="col">Year</th><th scope="col">Decentral cash flow</th><th scope="col">Decentral PV</th><th scope="col">GBS cash flow</th><th scope="col">GBS PV</th></tr></thead><tbody id="cashflow-rows"></tbody></table></div>
       </details>
     </section>
-    <aside class="scope-note"><h2>Model boundary</h2><p>Both options automate the same share of work. Remaining work stays local in Decentral and moves to the GBS in Central. Freed capacity is fully realised as personnel savings; fractional FTE are allowed. Annual costs and savings stay constant from year 1. Include one-time transition and severance costs in the investment inputs. There is no separate ramp-up, extra human review, inflation, tax or terminal value. This simplified comparison is not a validated investment recommendation.</p><p class="formula">Remaining FTE = current FTE × (1 − automation / 100). Annual cost = remaining FTE × location full cost + AI operations. Annual savings = current personnel cost − option cost.</p></aside>
+    <aside class="scope-note"><h2>Model boundary</h2><p>Both options automate the same share of the work. In the decentral option the remaining work stays local, in the central option it moves to the GBS. Only whole people can be released. In the decentral option this is decided in each unit, so fractions of a position stay unused there. In the GBS the freed capacity of all units is added up first and rounded down once, so four units that each free 0.3 FTE release one person. From year 1 onwards, annual costs and savings stay the same.</p><p class="formula">Released, decentral = units × round down(FTE per unit × automation / 100). Released, GBS = round down(units × FTE per unit × automation / 100). Annual cost = (total FTE − released) × location full cost + AI operations. Annual savings = current personnel cost − option cost.</p></aside>
     <noscript><p>Enable JavaScript to calculate the comparison.</p></noscript>
     <footer><span>CIM university project with illustrative assumptions</span><span>Colours inspired by EY. This is not an official EY product.</span><span>Reload resets the example.</span></footer>
   </main>
