@@ -101,5 +101,10 @@ document.querySelector('#reset').addEventListener('click', () => {
   for (const [name, value] of Object.entries(defaultInputs)) form.elements[name].value = value;
   render();
 });
-window.addEventListener('resize', () => { if (currentResult) renderNpvChart(currentResult); });
+// Redraw the chart once resizing pauses, not on every resize event.
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (currentResult) renderNpvChart(currentResult); }, 100);
+});
 render();
