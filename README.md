@@ -51,23 +51,9 @@ Include setup, relocation and severance in each initial investment input as rele
 
 ## Files
 
-- `index.html`: page and ten input fields.
+- `index.html`: page and 14 input fields.
 - `styles.css`: layout and appearance.
 - `model.js`: input validation and calculation.
 - `app.js`: reads the form and updates the results.
 - `charts.js`: cost bars and the cash-flow chart, without a chart library.
 - `tests/model.test.js`: arithmetic and boundary cases.
-
-## Commit your changes
-
-Inspect the files and changes before committing. New files appear in `git status`; use the editor to review them. `--no-pager` shows the diff directly in the terminal.
-
-```sh
-git status
-git add index.html styles.css model.js app.js charts.js package.json tests/model.test.js README.md
-git --no-pager diff --cached
-git commit -m "Add NPV and update comparison layout"
-git push
-```
-
-Git uses the configured `user.name` and `user.email` for the commit author. For GitHub to link the commit to your account, use an email address associated with that account. The author of a commit and the tools used to prepare its content are separate things.
