@@ -16,7 +16,6 @@ export function renderCostBars(result) {
     row.querySelector('.personnel-bar').style.width = `${100 * scenario.personnel / maxCost}%`;
     row.querySelector('.ai-bar').style.width = `${100 * scenario.ai / maxCost}%`;
     row.querySelector('strong').textContent = number.format(scenario.total);
-    row.querySelector('.cost-track').setAttribute('aria-hidden', 'true');
   });
 }
 

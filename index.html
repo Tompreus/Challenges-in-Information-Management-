@@ -99,9 +99,9 @@
         <figure class="cost-figure">
           <figcaption><h3>Where the annual cost sits</h3><span class="legend"><span><i class="personnel-key"></i>Personnel</span><span><i class="ai-key"></i>AI operations</span></span></figcaption>
           <div id="cost-bars">
-            <div class="cost-bar-row"><span>Current</span><div class="cost-track"><i class="personnel-bar"></i><i class="ai-bar"></i></div><strong>—</strong></div>
-            <div class="cost-bar-row"><span>Decentral</span><div class="cost-track"><i class="personnel-bar"></i><i class="ai-bar"></i></div><strong>—</strong></div>
-            <div class="cost-bar-row"><span>GBS</span><div class="cost-track"><i class="personnel-bar"></i><i class="ai-bar"></i></div><strong>—</strong></div>
+            <div class="cost-bar-row"><span>Current</span><div class="cost-track" aria-hidden="true"><i class="personnel-bar"></i><i class="ai-bar"></i></div><strong>—</strong></div>
+            <div class="cost-bar-row"><span>Decentral</span><div class="cost-track" aria-hidden="true"><i class="personnel-bar"></i><i class="ai-bar"></i></div><strong>—</strong></div>
+            <div class="cost-bar-row"><span>GBS</span><div class="cost-track" aria-hidden="true"><i class="personnel-bar"></i><i class="ai-bar"></i></div><strong>—</strong></div>
           </div>
           <p class="figure-note">Common scale from zero. Initial investment is shown separately above.</p>
         </figure>
@@ -119,7 +119,7 @@
         <div class="table-wrap" tabindex="0" role="region" aria-label="Annual incremental cash flows"><table class="cashflows"><caption>Incremental cash flows versus current, in EUR. Unrounded present values are summed before rounding NPV.</caption><thead><tr><th scope="col">Year</th><th scope="col">Decentral cash flow</th><th scope="col">Decentral PV</th><th scope="col">GBS cash flow</th><th scope="col">GBS PV</th></tr></thead><tbody id="cashflow-rows"></tbody></table></div>
       </details>
     </section>
-    <aside class="scope-note"><h2>Model boundary</h2><p>Both options automate the same share of the work. In the decentral option the remaining work stays local, in the central option it moves to the GBS. The remaining team keeps a substitution buffer for vacation and sickness and never falls below a minimum team. Only whole people beyond that can be released. In the decentral option this is decided in each unit, so fractions of a position stay unused there. In the GBS the freed capacity of all units is added up first and rounded down once, so four units that each free 0.3 FTE release one person. From year 1 onwards, annual costs and savings stay the same.</p><p class="formula">Needed FTE = max(FTE × (1 − automation / 100) × (1 + buffer / 100), minimum team). Released, decentral = units × round down(FTE per unit − needed FTE per unit). Released, GBS = round down(total FTE − total needed FTE). Annual cost = (total FTE − released) × location full cost + AI operations. Annual savings = current personnel cost − option cost.</p></aside>
+    <aside class="scope-note"><h2>Model boundary</h2><p>Both options automate the same share of the work. In the decentral option the remaining work stays local, in the central option it moves to the GBS. The remaining team keeps a substitution buffer for vacation and sickness and never falls below a minimum team. Only whole people beyond that can be released. In the decentral option this is decided in each unit, so fractions of a position stay unused there. In the GBS the freed capacity of all units is added up first and rounded down once, so four units that each free 0.3 FTE release one person. From year 1 onwards, annual costs and savings stay the same.</p><p class="formula">Needed FTE = max(FTE × (1 − automation / 100) × (1 + buffer / 100), minimum team). Released, decentral = units × round down(FTE per unit − needed FTE per unit). Released, GBS = round down(total FTE − total needed FTE). Annual cost = (total FTE − released) × location full cost + AI operations. Annual savings = current annual cost − option cost.</p></aside>
     <noscript><p>Enable JavaScript to calculate the comparison.</p></noscript>
     <footer><span>CIM university project with illustrative assumptions</span><span>Colours inspired by EY. This is not an official EY product.</span><span>Reload resets the example.</span></footer>
   </main>
