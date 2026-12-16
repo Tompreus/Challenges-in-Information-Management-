@@ -13,6 +13,10 @@ Two charts show the annual cost composition and cumulative discounted cash flow.
 
 This version has no rollout model, hybrid scenario, LLM catalog, qualitative scoring, multi-unit allocation or saved cases.
 
+**Live page:** https://tompreus.github.io/Challenges-in-Information-Management-/
+
+Every push to `main` runs the calculation tests and publishes the page with GitHub Pages (`.github/workflows/pages.yml`). Only the page files are published, not the tests or the README.
+
 ## Run
 
 There are no third-party dependencies and no build step. From this folder, run:
