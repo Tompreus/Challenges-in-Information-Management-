@@ -1,4 +1,4 @@
-import { calculate, defaultInputs, validateInputs } from './model.js';
+import { breakEvenAutomation, calculate, defaultInputs, validateInputs } from './model.js';
 import { renderCostBars, renderNpvChart } from './charts.js';
 
 const form = document.querySelector('#inputs');
@@ -46,7 +46,7 @@ function render() {
     currentResult = null;
     text('#result-title', 'Check your inputs');
     text('#result-description', 'Complete the highlighted fields to compare costs and NPV.');
-    for (const selector of ['#result-npv', '#freed-fte', '#released-fte', '#annual-choice']) text(selector, '—');
+    for (const selector of ['#result-npv', '#freed-fte', '#released-fte', '#break-even', '#annual-choice']) text(selector, '—');
     for (const selector of ['#result-period', '#npv-period']) text(selector, '');
     cells.forEach((cell) => { cell.textContent = '—'; });
     document.querySelector('#cashflow-rows').replaceChildren();
@@ -58,6 +58,11 @@ function render() {
   text('#freed-fte', `${number.format(result.freedFte)} FTE`);
   const [, decentral, gbs] = result.scenarios;
   text('#released-fte', `Decentral ${number.format(decentral.released)}, GBS ${number.format(gbs.released)}`);
+  const breakEven = (key) => {
+    const rate = breakEvenAutomation(inputs, key);
+    return rate === null ? 'not reached' : `${number.format(rate)}%`;
+  };
+  text('#break-even', `Decentral ${breakEven('decentral')}, GBS ${breakEven('gbs')}`);
   text('#annual-choice', result.cheapest.map((s) => s.name).join(' / '));
   text('#result-npv', money.format(result.highestNpv));
   const duration = `${inputs.horizon} ${inputs.horizon === 1 ? 'year' : 'years'}`;

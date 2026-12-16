@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, defaultInputs, validateInputs } from '../model.js';
+import { breakEvenAutomation, calculate, defaultInputs, validateInputs } from '../model.js';
 
 // One unit with 10 FTE, no buffer and no minimum team: at 50% automation whole people are freed, so rounding does not change these cases.
 const base = { ...defaultInputs, units: 1, fte: 10, buffer: 0, minLocalTeam: 0, minGbsTeam: 0 };
@@ -183,4 +183,26 @@ test('a unit smaller than the minimum team releases nobody and is not paid for e
   assert.equal(result.scenarios[1].released, 0);
   assert.equal(result.scenarios[1].fte, 1);
   assert.equal(result.scenarios[2].released, 1);
+});
+
+test('break-even: decentral needs one whole person per unit, GBS pays off through lower salaries alone', () => {
+  // Each unit releases one person once 2.5 × (1 − a) × 1.15 <= 1.5, so a >= 47.83%.
+  assert.equal(breakEvenAutomation(defaultInputs, 'decentral'), 47.9);
+  assert.equal(breakEvenAutomation(defaultInputs, 'gbs'), 0);
+});
+
+test('break-even rate gives a positive NPV and 0.1% less does not', () => {
+  const inputs = { ...base, gbsSalary: 70000 };
+  for (const key of ['decentral', 'gbs']) {
+    const rate = breakEvenAutomation(inputs, key);
+    const npv = (automation) => calculate({ ...inputs, automation }).scenarios.find((s) => s.key === key).npv;
+    assert.ok(npv(rate) > 0);
+    assert.ok(npv(rate - 0.1) <= 0);
+  }
+});
+
+test('break-even is not reached when even full automation does not pay off', () => {
+  const inputs = { ...defaultInputs, localInvestment: 1e9, gbsInvestment: 1e9 };
+  assert.equal(breakEvenAutomation(inputs, 'decentral'), null);
+  assert.equal(breakEvenAutomation(inputs, 'gbs'), null);
 });

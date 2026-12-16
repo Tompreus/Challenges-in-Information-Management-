@@ -7,7 +7,7 @@ It compares the annual costs and net present value (NPV) of a decentral AI-suppo
 
 Fourteen inputs: number of units, FTE per unit, automation rate, substitution buffer, minimum team per local unit and in the GBS pool, annual personnel cost per FTE locally and in the GBS, total annual AI operating costs and initial investments for each option, horizon and discount rate.
 
-The page shows the current process as a baseline, the people released in each option, annual personnel and AI costs, annual savings and NPV. It highlights the highest NPV, including keeping the current process at NPV zero. The cheapest annual option is shown separately because a higher initial investment can reverse the ranking. Equal NPVs are shown as a tie.
+The page shows the current process as a baseline, the people released in each option, annual personnel and AI costs, annual savings and NPV. For each AI option it also shows the break-even automation: the lowest automation rate (to 0.1%) at which its NPV is above zero, with all other inputs unchanged. It highlights the highest NPV, including keeping the current process at NPV zero. The cheapest annual option is shown separately because a higher initial investment can reverse the ranking. Equal NPVs are shown as a tie.
 
 Two charts show the annual cost composition and cumulative discounted cash flow. An expandable table provides the actual year-by-year cash flows. The charcoal/yellow layout is inspired by the EY case context; no EY logo or proprietary font is used.
 
@@ -53,7 +53,7 @@ Include setup, relocation and severance in each initial investment input as rele
 
 - `index.html`: page and 14 input fields.
 - `styles.css`: layout and appearance.
-- `model.js`: input validation and calculation.
+- `model.js`: input validation, calculation and break-even automation.
 - `app.js`: reads the form and updates the results.
 - `charts.js`: cost bars and the cash-flow chart, without a chart library.
 - `tests/model.test.js`: arithmetic and boundary cases.

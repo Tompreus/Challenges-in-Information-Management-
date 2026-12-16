@@ -101,3 +101,18 @@ export function calculate(inputs) {
 
   return { totalFte, freedFte, remainingFte, neededFte, scenarios, cheapest, lowestCost, bestNpv, highestNpv };
 }
+
+// Lowest automation rate (to 0.1%) at which an option's NPV is above zero, or null if 100% is not enough.
+// NPV only grows with automation, so a binary search is enough.
+export function breakEvenAutomation(inputs, key) {
+  const npvAt = (automation) => calculate({ ...inputs, automation }).scenarios.find((s) => s.key === key).npv;
+  if (npvAt(0) > 0) return 0;
+  if (npvAt(100) <= 0) return null;
+  let low = 0, high = 100;
+  while (high - low > 1e-6) {
+    const mid = (low + high) / 2;
+    if (npvAt(mid) > 0) high = mid; else low = mid;
+  }
+  const rate = Math.floor(high * 10) / 10;
+  return npvAt(rate) > 0 ? rate : Math.min(100, Math.round(rate * 10 + 1) / 10);
+}
